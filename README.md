@@ -1,4 +1,23 @@
-# ITS
+# Secure Cloud-Based Intelligent Traffic Management System for Traffic Signal Optimization
+ 
+Reinforcement-learning traffic signal control (**Fixed Timing vs. Q-Learning vs. DQN**) on a synthetic 7-node network, trained in **CityFlow** with the network and flows adapted from **SUMO**, plus a reference **AWS IoT Core** cloud architecture for monitoring, alerting and security.
+
+---
+
+## 🎥 Project presentation
+ 
+<!-- OPTION A (recommended): drag-and-drop the .mp4 into this file in GitHub's web editor.
+     GitHub uploads it (up to 100 MB) and inserts a URL on its own line, which renders as a player. -->
+ 
+https://github.com/chaymaAitB/ITS/assets/REPLACE_WITH_UPLOADED_VIDEO_URL
+ 
+<!-- OPTION B: link a YouTube/Drive video with a thumbnail stored in figures/
+[![Watch the presentation](figures/video_thumbnail.png)](https://youtu.be/REPLACE_ME)
+-->
+ 
+📄 Slides: [`docs/Traffic-Management-Deck.pdf`](docs/Traffic-Management-Deck.pdf)
+ 
+---
 # 1. Study Case: Node 2 Traffic Control
 
 ![Description](figures/archroads.png)
