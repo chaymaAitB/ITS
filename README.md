@@ -9,6 +9,9 @@ Reinforcement-learning traffic signal control (**Fixed Timing vs. Q-Learning vs.
 https://github.com/chaymaAitB/ITS/figures/output.mp4
  
 https://github.com/chaymaAitB/ITS/blob/main/figures/output.mp4
+
+https://github.com/chaymaAitB/ITS/issues/1
+
 ---
 # 1. Study Case: Node 2 Traffic Control
 
