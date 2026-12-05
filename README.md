@@ -130,8 +130,6 @@ The Q-table is replaced by a small neural network: two hidden layers of 24 neuro
  
 Training budgets are far below the usual literature ranges (Q-Learning ≈ 1,000–20,000 episodes, DQN ≈ 5,000–50,000 episodes), so these results are a proof of concept rather than converged policies.
 
-![Performance Comparison Animation](figures/Performance-Comparison-Animation.mp4)
-
 https://github.com/user-attachments/assets/14b0bd3d-3663-4b67-a9f0-150ef08a185e
 
 ---
