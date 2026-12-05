@@ -4,19 +4,11 @@ Reinforcement-learning traffic signal control (**Fixed Timing vs. Q-Learning vs.
 
 ---
 
-## 🎥 Project presentation
+## Project presentation
+
+https://github.com/chaymaAitB/ITS/figures/output.mp4
  
-<!-- OPTION A (recommended): drag-and-drop the .mp4 into this file in GitHub's web editor.
-     GitHub uploads it (up to 100 MB) and inserts a URL on its own line, which renders as a player. -->
- 
-https://github.com/chaymaAitB/ITS/assets/REPLACE_WITH_UPLOADED_VIDEO_URL
- 
-<!-- OPTION B: link a YouTube/Drive video with a thumbnail stored in figures/
-[![Watch the presentation](figures/video_thumbnail.png)](https://youtu.be/REPLACE_ME)
--->
- 
-📄 Slides: [`docs/Traffic-Management-Deck.pdf`](docs/Traffic-Management-Deck.pdf)
- 
+
 ---
 # 1. Study Case: Node 2 Traffic Control
 
