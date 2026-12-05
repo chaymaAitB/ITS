@@ -134,8 +134,64 @@ https://github.com/user-attachments/assets/14b0bd3d-3663-4b67-a9f0-150ef08a185e
 
 ---
 ## 4. Run it on your machine (Docker)
-
-The [`Dockerfile`](Dockerfile) in this repo sets up everything (TensorFlow 2.10, SUMO, CityFlow).
+ 
+### 4.1 Build the environment from the Dockerfile
+ 
+The [`Dockerfile`](Dockerfile) defines the whole environment (TensorFlow 2.10, SUMO, CityFlow). Build the image once from the repo root:
+ 
+```bash
+git clone https://github.com/chaymaAitB/ITS.git
+cd ITS
+docker build -t rl-cityflow-tf -f Dockerfile .
+```
+ 
+Then start a container with the project folder mounted at `/workspace` (drop `--gpus all` if you have no NVIDIA GPU):
+ 
+```bash
+docker run -it --gpus all -v "$(pwd)":/workspace -w /workspace --name rl_env rl-cityflow-tf
+```
+ 
+The image only contains the environment; your code is not copied into it. The mounted folder is what you run, so any edit on your machine is immediately visible in the container, and the plots and models the scripts write come back to your machine.
+ 
+```bash
+docker start -ai rl_env       # reopen the container later
+docker exec -it rl_env bash   # open a second terminal in it
+```
+ 
+### 4.2 CityFlow simulation files (`demo/`)
+ 
+The CityFlow version of the study area lives in `demo/`, and [`config.json`](config.json) tells CityFlow to use it:
+ 
+| File | Role |
+|---|---|
+| `demo/demo.net.xml` | SUMO road network (source of the CityFlow road network) |
+| `demo/roadnet.json` | CityFlow road network, **generated** from `demo.net.xml` (not committed) |
+| `demo/flow.json` | CityFlow traffic flows: the same vehicles and routes for every run |
+| `config.json` | Engine settings: `dir: "demo/"`, `seed: 0`, step interval 0.5 s |
+ 
+Generate the road network once, inside the container, and create the output folders:
+ 
+```bash
+python3 /CityFlow/tools/converter/converter.py \
+  --sumonet demo/demo.net.xml \
+  --cityflownet demo/roadnet.json
+ 
+mkdir -p plots models
+```
+ 
+Because `flow.json` and the seed are fixed, every run replays the same traffic, so results from different controllers are measured on the same simulation. To use another scenario, change `"dir"` in `config.json` to a folder containing its own `roadnet.json` and `flow.json`.
+ 
+### 4.3 Run the three models
+ 
+Each model is implemented in its own script and reads `config.json`. Run them from `/workspace`:
+ 
+| Script | Model | Command | Outputs |
+|---|---|---|---|
+| [`run_FT.py`](run_FT.py) | Fixed-timing baseline (no learning) | `python3 run_FT.py` | `plots/FT_results.png` |
+| [`run_QL.py`](run_QL.py) | Tabular Q-Learning | `python3 run_QL.py` | `plots/QL_results.png`, `plots/QL_episode_rewards.png` |
+| [`run_DQN.py`](run_DQN.py) | Deep Q-Network (TensorFlow/Keras) | `python3 run_DQN.py` | `models/cityflow_dqn.keras`, `plots/episode_rewards.png`, `plots/best_episode.png` |
+ 
+Typical running times: about 19 s (FT), 8 min (QL), 43 min (DQN). To train longer, increase `EPISODES` / `STEPS_PER_EPISODE` at the top of a script.
 
 ---
  
