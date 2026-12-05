@@ -17,11 +17,10 @@ Reinforcement-learning traffic signal control (**Fixed Timing vs. Q-Learning vs.
 3. [Results](#3-results)
 4. [Run it on your machine (Docker)](#4-run-it-on-your-machine-docker)
 5. [Run the experiments](#5-run-the-experiments)
-6. [Jupyter: train in scripts, analyze in notebooks](#6-jupyter-train-in-scripts-analyze-in-notebooks)
-7. [SUMO simulation (reference environment)](#7-sumo-simulation-reference-environment)
-8. [Hyperparameters](#8-hyperparameters)
-9. [Cloud integration (AWS IoT Core)](#9-cloud-integration-aws-iot-core)
-10. [Limitations and next steps](#10-limitations-and-next-steps)
+6. [SUMO simulation (reference environment)](#7-sumo-simulation-reference-environment)
+7. [Hyperparameters](#8-hyperparameters)
+8. [Cloud integration (AWS IoT Core)](#9-cloud-integration-aws-iot-core)
+9. [Limitations and next steps](#10-limitations-and-next-steps)
 
 ---
  
@@ -85,73 +84,59 @@ ITS/
 
 ## 3. Results
  
-Single intersection, CityFlow, deliberately small training budgets (limited Colab/cloud resources):
+## 3. Results
  
-| Strategy | Budget | Training time | Final cumulative reward* | Queue length |
-|---|---|---|---|---|
-| Fixed timing | 1 run × 16,000 steps | 19 s | ≈ −34,000 | mostly 20–60, peak ≈ 85 |
-| Q-Learning | 50 episodes × 16,000 steps | 8.2 min | ≈ −320,000 | baseline ≈ 25, spikes to 40–70 |
-| DQN (best episode) | 3 episodes × 12,000 steps | 42.7 min | ≈ −32,000 | 10–60, peak ≈ 77, below 10 after step 8,000 |
+Single intersection, CityFlow, deliberately small training budgets (limited Colab/cloud resources).
  
-| Fixed timing | Q-Learning | DQN |
-|:---:|:---:|:---:|
-| ![FT](figures/FT_results.png) | ![QL](figures/QL_results.png) | ![DQN](figures/DQN_results.png) |
+> **Read the rewards carefully.** `run_FT.py` and `run_DQN.py` use `reward = -log(1 + queue_EW + queue_NS)`, while `run_QL.py` uses `reward = -(queue_EW + queue_NS)`. Cumulative rewards therefore live on different scales and are **not directly comparable** across scripts. Compare the **queue-length curves**, or switch all three scripts to the same reward function before drawing conclusions.
  
-> **\*Read the reward column carefully.** `run_FT.py` and `run_DQN.py` use `reward = -log(1 + queue_EW + queue_NS)`, while `run_QL.py` uses `reward = -(queue_EW + queue_NS)`. Cumulative rewards therefore live on different scales and are **not directly comparable** across scripts. Compare the **queue-length curves** instead, or switch all three scripts to the same reward function before drawing conclusions.
+### 3.1 Fixed timing (baseline)
+ 
+No adaptation: the signal follows the fixed 90 s plan.
+ 
+- Steps: 16,000
+- Running time: 19.14 s (0.32 min)
+- Final cumulative reward: ≈ −34,000
+- Queue length: mostly 20–60, peak ≈ 85 (around step 5,500), drops to ≈ 5–15 after step 7,500
+ 
+![Fixed timing results](figures/FT_results.png)
+ 
+### 3.2 Q-Learning
+ 
+At each step the agent keeps or switches the phase of Node 2, using the state `(queue_EW, queue_NS, current_phase)`.
+ 
+![Q-Learning agent workflow](figures/ql.png)
+ 
+- Episodes: 50 × 16,000 steps = 800,000 decisions
+- Training time: 8.17 min
+- Parameters: α = 0.1, γ = 0.9, ε 0.3 → 0.05 (decay 0.995)
+- Final cumulative reward: ≈ −320,000 (reward = −queue, see the note above)
+- Queue length: baseline ≈ 25 with frequent spikes to 40–70, drops to ≈ 16 after step 7,500
+ 
+![Q-Learning results](figures/QL_results.png)
+ 
+### 3.3 Deep Q-Network (DQN)
+ 
+The Q-table is replaced by a small neural network: two hidden layers of 24 neurons (ReLU), MSE loss, Adam (learning rate 0.001), experience replay and a target network.
+ 
+![DQN](figures/dqn.png)
+ 
+![DQN architecture](figures/dqn_arch.jpeg)
+ 
+- Episodes: 3 × 12,000 steps = 36,000 steps
+- Training time: 2,562.48 s (42.71 min)
+- Final cumulative reward (best episode): ≈ −32,000
+- Queue length: fluctuates between 10 and 60, peak ≈ 77 (around step 4,000), falls below 10 after step 8,000
+ 
+![DQN results](figures/DQN_results.png)
  
 Training budgets are far below the usual literature ranges (Q-Learning ≈ 1,000–20,000 episodes, DQN ≈ 5,000–50,000 episodes), so these results are a proof of concept rather than converged policies.
  
 ---
 ## 4. Run it on your machine (Docker)
- 
-### Requirements
- 
-- Docker
-- *(Optional, for GPU)* an NVIDIA GPU with the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). Without a GPU, simply drop `--gpus all` below; the scripts also run on CPU.
- 
-### Build the image
- 
-```bash
-git clone https://github.com/chaymaAitB/ITS.git
-cd ITS
-docker build -t rl-cityflow-tf .
-```
- 
-The image contains TensorFlow 2.10, SUMO (`SUMO_HOME=/usr/share/sumo`), and CityFlow (built from source at `/CityFlow`).
- 
-### Start a container with live code sync
- 
-Mounting the repo at `/workspace` lets you edit the code on your host (for example in VS Code) and run it inside the container:
- 
-```bash
-docker run -it --gpus all \
-  -v "$(pwd)":/workspace \
-  --name rl_env \
-  rl-cityflow-tf
-```
- 
-Handy container commands:
- 
-```bash
-docker start -ai rl_env      # restart a stopped container
-docker exec -it rl_env bash  # open a second shell in a running container
-```
- 
-### One-time setup inside the container
- 
-CityFlow needs a `roadnet.json`, which is not committed (it is generated from the SUMO network). Convert it once, and create the output folders the scripts write to:
- 
-```bash
-cd /workspace
-python3 /CityFlow/tools/converter/converter.py \
-  --sumonet demo/demo.net.xml \
-  --cityflownet demo/roadnet.json
- 
-mkdir -p plots models
-```
- 
-`config.json` already points CityFlow to `demo/` (`roadnet.json` + `flow.json`).
- 
+
+The [`Dockerfile`](Dockerfile) in this repo sets up everything (TensorFlow 2.10, SUMO, CityFlow).
+
 ---
  
 ## 5. Run the experiments
@@ -168,31 +153,7 @@ Expected runtimes on the hardware used for the slides: ≈ 19 s (FT), ≈ 8 min 
  
 ---
  
-## 6. Jupyter: train in scripts, analyze in notebooks
- 
-Run the training scripts as above, then explore the results interactively.
- 
-Start a container that exposes port 8888:
- 
-```bash
-docker run -it --gpus all \
-  -p 8888:8888 \
-  -v "$(pwd)":/workspace \
-  rl-cityflow-tf
-```
- 
-Inside the container:
- 
-```bash
-pip install notebook --no-cache-dir --timeout 1000
-jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root
-```
- 
-Open the `http://127.0.0.1:8888/?token=...` URL printed in the terminal. Because `/workspace` is mounted, anything saved under `plots/` and `models/` is available to your notebooks.
- 
----
- 
-## 7. SUMO simulation (reference environment)
+## 6. SUMO simulation (reference environment)
  
 `Environment_SUMO/` holds the SUMO version of the study area: network (`demo.net.xml`), routes (`demo.rou.xml`), six lane-area detectors (`e2_0.xml` … `e2_5.xml`, declared in `demo.add.xml`), and `demo.sumocfg`.
  
@@ -213,7 +174,7 @@ sumo-gui -c demo.sumocfg
  
 ---
  
-## 8. Hyperparameters
+## 7. Hyperparameters
  
 | Parameter | Q-Learning | DQN |
 |---|---|---|
@@ -244,94 +205,3 @@ The slides describe a cloud architecture in which the simulated intersection ("N
 - Single intersection and short training budgets; results are indicative, not converged.
 - Reward functions differ between scripts (see §3).
 - Planned directions: multi-intersection MARL, smart parking, an enhanced cloud stack (Kinesis, DynamoDB, IoT Greengrass), and incident management with emergency-vehicle priority.
----
-
-# 1. Study Case: Node 2 Traffic Control
-
-![Description](figures/archroads.png)
-
-This project implements and compares **DQN**, **QL (Q-Learning)**, and **Fixed Timing (FT)** for traffic signal control at **Node 2** in a synthetic traffic network.
-
-### Network & Flow Configuration
-
-The traffic network consists of **6 nodes** with the following signalized movements at **Node 2**:
-
-| Movement | Direction |
-|----------|-----------|
-| Node 1→2 | Westbound (WB) |
-| Node 1→2 | Eastbound (EB) |
-| Node 2→5 | Southbound (SB) |
-| Node 2→5 | Northbound (NB) |
-| Node 2→3 | Westbound (WB) |
-| Node 2→3 | Eastbound (EB) |
-
-### Training Environment
-
-- **Simulator**: CityFlow
-- **Training Logic**: SUMO-compatible flow configuration
-- **Objective**: Minimize queue length and maximize cumulative reward
-
-> Training was conducted using CityFlow as the microscopic traffic simulator, with network and flow definitions adapted from SUMO test cases.
-
-## 2. Fixing Timing
- ![Description](figures/FT_results.png)
-
-- Steps: 16,000
-- Training time: 19.14 sec (0.32 min)
-- Episode reward: **-32,953.57**
-
-Fixed policy, no adaptation → low reward, high queue length.
-
----
-## 3. Q-learning
-### Agent Workflow
-
-- **State** → Detected vehicles + current traffic light phase  
-- **Action** → Switch traffic light  
-- **Reward** → Maximize cumulative reward  
-- **Goal** → Learn optimal policy via AI algorithm (DQN / QL)
-  
-![Description](figures/agent.png)
-
-![Description](figures/ql.png)
-
-## QL Performance
-
-![Description](figures/QL_results.png)
-
- === TRAINING SUMMARY QL ===
-
-- Episodes: 50
-- Steps per episode: 16,000
-- Total interaction steps: 800,000
-- Training time: 8.17 min
-
-Cumulative reward reaches -15,000 to -20,000. Queue length fluctuates between 30–50.
-
-
-## 3. DQN
-### DQN Neural Network Architecture
-
-![Description](figures/dqn.png)
-
-- **Input Layer** → North-South queue length, East-West queue length, Signal phase
-- **Hidden Layers** → 2 hidden layers
-- **Activation** → ReLU (Rectified Linear Unit)
-- **Loss Function** → MSE (Mean Squared Error)
-- **Optimizer** → Adam (learning_rate = 0.001)
-- **Output Layer** → Action (switch traffic light)
-
-> **Note**: Simple 3-input architecture processes traffic state and outputs optimal signal switching decisions.
-
-![Description](figures/dqn_arch.jpeg)
-
-###  DQN Performance
-![Description](figures/DQN_results.png)
-
-- Episodes: 3
-- Steps per episode: 12,000
-- Total steps: 36,000
-- Training time: 2,562.48 sec (42.71 min)
-
-Learns effective policy with cumulative reward stabilizing around -5,000 to -10,000 after convergence. Queue length kept mostly below 20.
-
