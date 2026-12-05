@@ -81,8 +81,6 @@ ITS/
 ```
  
 ---
-
-## 3. Results
  
 ## 3. Results
  
@@ -131,6 +129,8 @@ The Q-table is replaced by a small neural network: two hidden layers of 24 neuro
 ![DQN results](figures/DQN_results.png)
  
 Training budgets are far below the usual literature ranges (Q-Learning ≈ 1,000–20,000 episodes, DQN ≈ 5,000–50,000 episodes), so these results are a proof of concept rather than converged policies.
+
+![Performance Comparison Animation](figures/Performance-Comparison-Animation.mp4)
  
 ---
 ## 4. Run it on your machine (Docker)
@@ -187,9 +187,11 @@ sumo-gui -c demo.sumocfg
  
 ---
  
-## 9. Cloud integration (AWS IoT Core)
+## 8. Cloud integration (AWS IoT Core)
+
+![ITS HLD v4](figures/ITS HLD v4.png)
  
-The slides describe a cloud architecture in which the simulated intersection ("Node2") publishes telemetry over MQTT to **AWS IoT Core**:
+The figure describe a cloud architecture in which the simulated intersection ("Node2") publishes telemetry over MQTT to **AWS IoT Core**:
  
 - **Real-time alerts:** Amazon SNS e-mail when the congestion index exceeds 0.8 (Low < 0.3 · Moderate 0.3–0.6 · High 0.6–0.8 · Critical > 0.8).
 - **Near-real-time monitoring:** live dashboard hosted on Amazon S3, refreshed every 5 s.
@@ -200,7 +202,7 @@ The slides describe a cloud architecture in which the simulated intersection ("N
  
 ---
  
-## 10. Limitations and next steps
+## 9. Limitations and next steps
  
 - Single intersection and short training budgets; results are indicative, not converged.
 - Reward functions differ between scripts (see §3).
