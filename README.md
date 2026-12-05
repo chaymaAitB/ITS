@@ -131,7 +131,9 @@ The Q-table is replaced by a small neural network: two hidden layers of 24 neuro
 Training budgets are far below the usual literature ranges (Q-Learning ≈ 1,000–20,000 episodes, DQN ≈ 5,000–50,000 episodes), so these results are a proof of concept rather than converged policies.
 
 ![Performance Comparison Animation](figures/Performance-Comparison-Animation.mp4)
- 
+
+https://github.com/user-attachments/assets/14b0bd3d-3663-4b67-a9f0-150ef08a185e
+
 ---
 ## 4. Run it on your machine (Docker)
 
@@ -189,8 +191,8 @@ sumo-gui -c demo.sumocfg
  
 ## 8. Cloud integration (AWS IoT Core)
 
-![ITS HLD v4](figures/ITS HLD v4.png)
- 
+![ITS HLD v4](<figures/ITS HLD v4.png>)
+
 The figure describe a cloud architecture in which the simulated intersection ("Node2") publishes telemetry over MQTT to **AWS IoT Core**:
  
 - **Real-time alerts:** Amazon SNS e-mail when the congestion index exceeds 0.8 (Low < 0.3 · Moderate 0.3–0.6 · High 0.6–0.8 · Critical > 0.8).
