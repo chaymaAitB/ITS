@@ -14,6 +14,8 @@ https://github.com/chaymaAitB/ITS/issues/1
 
 https://github.com/chaymaAitB/ITS/issues/1#issue-6817405788
 
+https://github.com/user-attachments/assets/f146cfe8-cdbd-4eb6-af49-0d81916d9b4b
+
 ---
 # 1. Study Case: Node 2 Traffic Control
 
